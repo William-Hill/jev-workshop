@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>F1 · The pit wall</title></head>
+<body>
+<main>
+  <header><a href="/">JEV / EXPERIMENTS</a><span>01 — THE PIT WALL</span><span class="recorded">RECORDED REPLAY</span></header>
+  <section class="intro"><div><p class="eyebrow">A split-second question</p><h1>Box this lap?</h1><p>Watch a pit call form. Compare the models. Then reveal the team’s decision.</p></div><div class="race"><strong id="race"></strong><span id="driver"></span><small>Tune-race illustration · not a live feed</small></div></section>
+  <section class="controls" aria-label="Replay controls"><button id="play">Play replay</button><button id="next">Next lap →</button><button id="moment">Jump to pit window</button><button id="reset">Restart race</button><label>Lap <input id="scrub" type="range" min="0" value="0"></label><output id="lap"></output></section>
+  <div class="desk">
+    <section class="call-panel" aria-live="polite"><div class="eyebrow" id="status"></div><h2 id="call"></h2><p id="margin"></p><div class="track" aria-hidden="true"><div id="car">▸</div><span>PIT LANE</span></div><h3>Why this call?</h3><p id="why"></p><p class="caption">Code-generated explanation of the routing and score threshold; not Jev’s internal reasoning.</p></section>
+    <section class="telemetry"><h2>What the pit wall sees</h2><dl id="facts"></dl><h3>Race control</h3><p id="messages"></p><p class="caption">Historical end-of-lap facts, including race-wide pit-loss estimates. These are not strictly pre-decision inputs.</p></section>
+  </div>
+  <section class="comparison"><div class="section-title"><h2>Four views. One lap.</h2><span>Scores are not calibrated chances of an optimal stop.</span></div><div id="methods"></div></section>
+  <section class="outcome"><div><h2>What did the team do?</h2><p id="actual" aria-live="polite">Make your call, then reveal the recorded outcome.</p></div><button id="reveal">Reveal team decision</button></section>
+  <footer><p id="source"></p><p>The label is what the team did, not the best strategy. Full driver trace includes misses. Jev answers are cached; this page makes no AI requests and works without an API key.</p><details><summary>How the policy was selected</summary><p id="policy"></p><p>Train: 2026 rounds 1–10. Tune: rounds 7 and 9 (overlap training). Test: rounds 11–16, reused retrospectively. The demonstration comes from tune data and is curated to show a safety-car pit call.</p></details></footer>
+</main><script type="module" src="/src/f1/main.js"></script>
+</body></html>

@@ -291,6 +291,12 @@ A separate private repo: <https://github.com/William-Hill/renderatl-decision-des
 - The trained model wins on all laps. Jev wins on safety-car laps (not tested for significance). Claude as System 2 made the result worse.
 - Commands: `cd f1 && .venv/bin/python -m f1pit.run train|tune|test`. Python 3.13 in `f1/.venv`. Tests: `cd f1 && .venv/bin/pytest -q`.
 
+## F1 continuation (2026-11-06)
+
+The isolated `feat/f1-pit-continuation` branch adds `/f1.html`: a recorded Barcelona/BEA replay with play/step/scrub controls, four method cards, a code explanation, and a separate team-outcome reveal. Run `npm run dev -- --port 5174 --strictPort`, open `http://127.0.0.1:5174/f1.html`, and press Play. Lap 39 calls BOX at 76.2%, against the 60.0% threshold. No key or live AI service is needed.
+
+The conditional ensemble was selected on the same tune races and frozen before rescoring the original test set. Test AP improves to 0.188 overall and 0.392 on SC/VSC laps, but event F1 is only 0.277: logreg's original 0.381 remains the strongest thresholded result. This is retrospective reuse, not fresh blind validation. See the continuation section of [the full results](research/f1-pit-results.md) for tables, limitations, reproducible commands and the five-minute walkthrough. Policy, search ledger and score artifacts are committed under `f1/continuation-*.json`. Verification: 40 browser tests and 24 Python tests pass.
+
 ## Next steps
 
 Done (2026-10-02): the CORS check, the proxy, the snapshot, the Choice question, the decision panel, the fallback policy, the decision log, the real key, the fair score, the wait mode, the extension points, the instructor solutions, and the benchmark.
