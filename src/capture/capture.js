@@ -129,6 +129,7 @@ export function startCapture() {
   const wait = () => {
     const scene = window.__scene;
     if (!scene || !scene.sys.isActive()) return requestAnimationFrame(wait);
+    if (params.has("arcade") && !window.__arcade?.ready) return requestAnimationFrame(wait); // Arcade wraps startGame first
     const game = scene.game;
     game.loop.sleep();
     let vt = game.loop.time || performance.now();

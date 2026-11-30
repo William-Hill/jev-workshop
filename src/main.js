@@ -148,7 +148,7 @@ class MazeScene extends Phaser.Scene {
   }
 
   // ---------- board ----------
-  buildBoard(theme){
+  buildBoard(theme, maze = MAZE){
     // clear dynamic objects
     if(this.collectibles) this.collectibles.forEach((c)=> c.sprite.destroy());
     if(this.enemySprites) this.enemySprites.forEach((e)=> e.sprite.destroy());
@@ -159,7 +159,7 @@ class MazeScene extends Phaser.Scene {
 
     const prof = THEMES[theme];
     this.theme = theme;
-    this.tiles = MAZE.map((r)=> r.split(""));
+    this.tiles = maze.map((r)=> r.split(""));
     this.collectibles = new Map();
     this.enemySprites = [];
     this.enemies = [];

@@ -2,9 +2,14 @@
 // Pick "Arcade" on the title screen or open /?arcade=1. Arcade mode adds:
 //   - levels: a cleared maze refills, blockers get faster and power gets shorter; score and lives carry over
 //   - a bonus pickup (peach / ship-it badge) twice per level, worth 200 x level
-//   - procedural sound (M mutes), a short hit-stop and big combo text when a blocker is eaten
-// It wraps scene methods at runtime, like src/jev/clock.js, so src/main.js stays unchanged.
+//   - a second maze on even levels, and a personality per blocker (chaser, drifter, shy, ambush, random)
+//   - procedural sound effects, ACE-Step background music (M mutes), a short hit-stop and big combo text
+// It wraps scene methods at runtime, like src/jev/clock.js. The only change in src/main.js is a
+// maze argument on buildBoard that defaults to the classic maze.
+// With ?capture=1&arcade=1 every sound is logged on the game clock so the capture script can mux audio.
 import { sfx } from "./sfx.js";
+import { mazeFor } from "./mazes.js";
+import { TAG, personalityOf, targetFor, stepToward } from "./personalities.js";
 
 const BONUS_AT = [100, 40]; // wings left when a bonus appears
 const BONUS_MS = 9000;
@@ -18,7 +23,8 @@ const POWER_MIN_MS = 3000;
 export const levelSpeed = (level) => Math.min(LEVEL_SPEED_MAX, 1 + LEVEL_SPEED_STEP * (level - 1));
 export const levelPowerMs = (level) => Math.max(POWER_MIN_MS, POWER_BASE_MS - POWER_STEP_MS * (level - 1));
 
-const arcade = { enabled: new URLSearchParams(window.location.search).has("arcade"), level: 1, bonus: null, bonusesLeft: [], hitstopUntil: 0 };
+const params = new URLSearchParams(window.location.search);
+const arcade = { enabled: params.has("arcade"), level: 1, bonus: null, bonusesLeft: [], hitstopUntil: 0 };
 
 function bindModeButtons() {
   const buttons = document.querySelectorAll("[data-mode]");
@@ -76,8 +82,18 @@ function banner(scene, text, color = "#fcf9ee") {
   scene.tweens.add({ targets: t, alpha: 0, delay: 1300, duration: 400, onComplete: () => t.destroy() });
 }
 
+// Name each blocker's personality above it while the level starts.
+function tagBlockers(scene) {
+  scene.enemies.forEach((e) => {
+    const t = scene.add.text(scene.ex(e), scene.ey(e) - 20, TAG[personalityOf(e)], { fontFamily: "'Archivo Black'", fontSize: "11px", color: "#fcf9ee" })
+      .setOrigin(0.5).setDepth(32).setStroke("#2b292d", 4);
+    scene.tweens.add({ targets: t, alpha: 0, delay: 1500, duration: 350, onComplete: () => t.destroy() });
+  });
+}
+
 function resetLevel(scene) {
   clearBonus();
+  tagBlockers(scene);
   arcade.bonusesLeft = [...BONUS_AT];
   arcade.hitstopUntil = 0;
 }
@@ -104,6 +120,8 @@ function install(scene) {
     checkCollisions: scene.checkCollisions.bind(scene),
     endGame: scene.endGame.bind(scene),
     buildBoard: scene.buildBoard.bind(scene),
+    chooseDir: scene.chooseDir.bind(scene),
+    quitToTitle: scene.quitToTitle.bind(scene),
     updateHud: scene.ui.updateHud.bind(scene.ui),
     showResult: scene.ui.showResult.bind(scene.ui),
   };
@@ -114,13 +132,28 @@ function install(scene) {
     orig.startGame();
     if (on()) { resetLevel(scene); banner(scene, "LEVEL 1", "#df9718"); }
   };
-  scene.buildBoard = (theme) => { clearBonus(); orig.buildBoard(theme); };
+  scene.buildBoard = (theme) => { clearBonus(); orig.buildBoard(theme, on() ? mazeFor(arcade.level) : undefined); };
+  scene.quitToTitle = () => { arcade.level = 1; orig.quitToTitle(); };
+
+  scene.chooseDir = (e) => {
+    if (!on() || scene.powerUntil > scene.time.now) return orig.chooseDir(e);
+    const target = targetFor(scene, e);
+    return target ? stepToward(scene, e, target) : orig.chooseDir(e);
+  };
+
+  const musicMode = (time) => {
+    if (!on()) return "off";
+    if (scene.phase === "paused") return "duck";
+    if (scene.phase !== "playing" && scene.phase !== "ready") return "off";
+    return scene.powerUntil > time ? "power" : "main";
+  };
 
   // Phaser calls scene.sys.sceneUpdate each frame; tests call scene.update. Wrap both.
   const step = (inner) => (time, delta) => {
-    if (!on()) return inner.call(scene, time, delta);
+    if (!on()) { sfx.music(null, "off"); return inner.call(scene, time, delta); }
     if (time < arcade.hitstopUntil) { scene.syncSprites(time); return; }
     inner.call(scene, time, delta);
+    sfx.music(scene.theme, musicMode(time));
     const b = arcade.bonus;
     if (b) {
       const leftMs = b.until - time;
@@ -201,7 +234,10 @@ function install(scene) {
     get bonus() { return arcade.bonus && { row: arcade.bonus.row, col: arcade.bonus.col, until: arcade.bonus.until }; },
     get hitstopUntil() { return arcade.hitstopUntil; },
     sfx,
+    ready: true,
   };
+  sfx.setClock(() => scene.time.now);
+  if (params.get("capture") === "1") sfx.record({ playLive: params.get("manual") !== "1" });
 }
 
 bindModeButtons();
