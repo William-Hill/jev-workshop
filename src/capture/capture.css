@@ -1,0 +1,33 @@
+/* Capture mode: a 540 x 960 CSS px stage (1080 x 1920 at 2x).
+   Instagram/TikTok cover the top 200 px, the bottom 340 px and the right 140 px (of 1080 x 1920),
+   so the board sits at x 70-470 and y 216-616 CSS px. */
+body.capture{width:540px;height:960px;margin:0 auto;padding:0;overflow:hidden;background:#211c22}
+body.capture .marquee,
+body.capture .eyebrow,
+body.capture .themetag,
+body.capture .controls,
+body.capture .dpad-wrap,
+body.capture #titleScreen,
+body.capture #pauseScreen,
+body.capture .legend h3{display:none !important}
+body.capture .wrap{flex-direction:column;align-items:center;flex-wrap:nowrap;gap:14px;margin-top:104px}
+body.capture .left{flex:none;width:400px;min-width:0;max-width:none;gap:10px}
+body.capture .brandrow{justify-content:center}
+body.capture h1.title{font-size:46px;color:#fcf9ee;text-align:center;line-height:.84}
+body.capture .hud{grid-template-columns:1fr 1fr .9fr 1.5fr;background:#fcf9ee}
+body.capture .hud > div{padding:6px 8px}
+body.capture .hud .lab{font-size:8px}
+body.capture .hud strong{font-size:22px}
+body.capture .hud strong.modeval{font-size:15px;white-space:nowrap}
+body.capture .lives img{width:20px;height:20px}
+body.capture #game{box-shadow:none;border-color:#ff88df}
+body.capture aside.legend{flex:none;width:400px;min-width:0;padding:0;flex-direction:row;justify-content:space-between;gap:8px}
+body.capture .legend > div{flex:1 1 auto}
+body.capture .legend ul{flex-direction:row;gap:8px}
+body.capture .legend li{grid-template-columns:30px auto;gap:6px}
+body.capture .legend .chip{width:30px;height:30px}
+body.capture .legend .chip img{max-width:24px;max-height:24px}
+body.capture .legend .nm{font-size:10px;color:#fcf9ee}
+body.capture .legend .nt{font-size:8px;color:rgba(252,249,238,.7)}
+/* One blocker in the key keeps it to one row. */
+body.capture #enemyLegend li:nth-child(n+2){display:none}
