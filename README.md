@@ -43,6 +43,23 @@ npm install
 npm run dev
 ```
 
+## Capture for social video
+
+Capture mode is off by default. `?capture=1` lays the page out as a 540×960
+(9:16) frame, skips the title and READY screens, runs a fixed 60 Hz clock with a
+seeded `Math.random`, and plays with a code autopilot (not Jev). Game rules do
+not change.
+
+```sh
+node scripts/capture-maze.mjs [seconds=20] [seed=5003] [theme=atlanta]
+```
+
+The script renders frame by frame at 2× DPR (needs `ffmpeg`) and writes
+`recordings/capture/<theme>-<seed>/`: `rendermaze-9x16.mp4` (1080×1920),
+`rendermaze-4x5.mp4` (1080×1350), `rendermaze-board.mp4` (1080×1080), stills at
+0 s / 1 s / 3 s, and `timeline.json`. The same arguments give the same take.
+Open `/?capture=1&seed=5003` in a 540×960 window to watch it live.
+
 ## What's implemented (from the design)
 
 - Title screen with theme switcher (Workshop Specs ↔ Atlanta Wing Run) and

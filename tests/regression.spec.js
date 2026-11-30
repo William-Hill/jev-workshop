@@ -256,3 +256,18 @@ test("walls block movement", async ({ page }) => {
   });
   expect(blocked).toBe(false);
 });
+
+test("capture mode is off by default; ?capture=1 gives the same seeded take each load", async ({ page }) => {
+  await boot(page);
+  expect(await page.evaluate(() => document.body.classList.contains("capture") || !!window.__capture)).toBe(false);
+
+  const take = async () => {
+    await page.goto("/?capture=1&manual=1&seed=5003");
+    await page.waitForFunction(() => window.__capture?.ready, null, { timeout: 15_000 });
+    return page.evaluate(() => [window.__capture.step(0), window.__capture.step(180)]);
+  };
+  const first = await take();
+  expect(first[0].phase).toBe("playing"); // frame 1 is gameplay, not the title screen
+  expect(first[1].score).toBeGreaterThan(0);
+  expect(await take()).toEqual(first);
+});
