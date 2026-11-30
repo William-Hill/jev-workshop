@@ -83,11 +83,14 @@ function banner(scene, text, color = "#fcf9ee") {
 }
 
 // Name each blocker's personality above it while the level starts.
+let tags = [];
 function tagBlockers(scene) {
-  scene.enemies.forEach((e) => {
+  tags.forEach((t) => t.destroy());
+  tags = scene.enemies.map((e) => {
     const t = scene.add.text(scene.ex(e), scene.ey(e) - 20, TAG[personalityOf(e)], { fontFamily: "'Archivo Black'", fontSize: "11px", color: "#fcf9ee" })
       .setOrigin(0.5).setDepth(32).setStroke("#2b292d", 4);
     scene.tweens.add({ targets: t, alpha: 0, delay: 1500, duration: 350, onComplete: () => t.destroy() });
+    return t;
   });
 }
 
