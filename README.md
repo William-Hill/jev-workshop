@@ -27,12 +27,42 @@ standalone, CDN-Phaser prototype was ported into this Vite + Phaser project:
 > Note: this build is driven by the design's own inlined maze/theme/constants,
 > not the shared `render-maze-final` config — the design is the source of truth.
 
+## Arcade mode
+
+Arcade mode is off by default; Classic plays exactly as before. Pick **Arcade** on the title screen or open `/?arcade=1`.
+
+- Clearing the maze starts the next level. Blockers get 8% faster per level (up to 40%) and power lasts 0.6 s less (down to 3 s). Score and lives carry over.
+- A bonus pickup (a peach in Atlanta, a SHIP badge in Workshop) appears at the start tile twice per level for 9 s, worth 200 × level.
+- Even levels use a second maze (`src/arcade/mazes.js`); odd levels use the classic one.
+- Each blocker has a personality, named above it when a level starts: Hookah Smoke chases you, Peachtree Detour aims 4 tiles ahead of you, Pollen Cloud patrols until you are within 6 tiles, Parking Boot chases until it is within 5 tiles and then runs to its corner, and Construction Cone moves at random. Power mode still makes all of them flee.
+- Background music loops per theme, with a power-mode track that crossfades in. The loops were generated with ACE-Step 1.5 (see `assets/audio/README.md`). Effects are generated in code with Web Audio. Press M to mute both.
+- Eating a blocker adds a 70 ms hit-stop and a large combo number.
+- The code lives in `src/arcade/` and wraps scene methods at runtime. The only change in `src/main.js` is a maze argument on `buildBoard` that defaults to the classic maze.
+- Capture: `node scripts/capture-maze.mjs 20 5003 atlanta arcade` renders an Arcade take with the effects and music muxed in (`?capture=1&arcade=1`).
+
 ## Run
 
 ```sh
 npm install
 npm run dev
 ```
+
+## Capture for social video
+
+Capture mode is off by default. `?capture=1` lays the page out as a 540×960
+(9:16) frame, skips the title and READY screens, runs a fixed 60 Hz clock with a
+seeded `Math.random`, and plays with a code autopilot (not Jev). Game rules do
+not change.
+
+```sh
+node scripts/capture-maze.mjs [seconds=20] [seed=5003] [theme=atlanta]
+```
+
+The script renders frame by frame at 2× DPR (needs `ffmpeg`) and writes
+`recordings/capture/<theme>-<seed>/`: `rendermaze-9x16.mp4` (1080×1920),
+`rendermaze-4x5.mp4` (1080×1350), `rendermaze-board.mp4` (1080×1080), stills at
+0 s / 1 s / 3 s, and `timeline.json`. The same arguments give the same take.
+Open `/?capture=1&seed=5003` in a 540×960 window to watch it live.
 
 ## What's implemented (from the design)
 
